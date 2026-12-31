@@ -1,8 +1,11 @@
 package com.sohail.ticket_booking.controller;
 
+import com.sohail.ticket_booking.dto.CreateMovieRequest;
 import com.sohail.ticket_booking.entity.Movie;
 import com.sohail.ticket_booking.service.MovieService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -16,8 +19,8 @@ public class MovieController {
     }
 
     @PostMapping
-    public Movie addMovie(@RequestBody Movie movie) {
-        return movieService.addMovie(movie);
+    public Movie addMovie(@Valid @RequestBody CreateMovieRequest request) {
+        return movieService.addMovie(request);
     }
 
     @GetMapping

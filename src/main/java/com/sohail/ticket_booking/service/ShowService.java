@@ -7,6 +7,8 @@ import com.sohail.ticket_booking.repository.MovieRepository;
 import com.sohail.ticket_booking.repository.SeatRepository;
 import com.sohail.ticket_booking.repository.ShowRepository;
 import org.springframework.stereotype.Service;
+import com.sohail.ticket_booking.dto.CreateShowRequest;
+import com.sohail.ticket_booking.exception.NotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,21 +29,19 @@ public class ShowService {
     }
 
     @Transactional
-    public Show addShow(Show show) {
-        Long movieId = show.getMovie().getId();
-        Movie movie = movieRepository.findById(movieId)
-                .orElseThrow(() -> new RuntimeException("Movie not found: " + movieId));
-        show.setMovie(movie);
-        Show savedShow = showRepository.save(show);
+public Show addShow(CreateShowRequest request) {
+    Movie movie = movieRepository.findById(request.movieId())
+            .orElseThrow(() -> new NotFoundException(
+                    "Movie not found: " + request.movieId()));
 
-        List<Seat> seats = new ArrayList<>();
-        for (int i = 1; i <= savedShow.getTotalSeats(); i++) {
-            Seat seat = new Seat();
-            seat.setShow(savedShow);
-            seat.setSeatNumber("S" + i);
-            seats.add(seat);
-        }
-        seatRepository.saveAll(seats);
+    Show show = new Show();
+    show.setMovie(movie);
+    show.setScreenName(request.screenName().trim());
+    show.setShowTime(request.showTime());
+    show.setPrice(request.price());
+    show.setTotalSeats(request.totalSeats());
+
+    Show savedShow = showRepository.save(show);
 
         return savedShow;
     }

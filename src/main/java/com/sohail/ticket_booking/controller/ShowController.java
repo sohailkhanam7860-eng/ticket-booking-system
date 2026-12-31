@@ -1,8 +1,11 @@
 package com.sohail.ticket_booking.controller;
 
+import com.sohail.ticket_booking.dto.CreateShowRequest;
 import com.sohail.ticket_booking.entity.Show;
 import com.sohail.ticket_booking.service.ShowService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -16,8 +19,8 @@ public class ShowController {
     }
 
     @PostMapping
-    public Show addShow(@RequestBody Show show) {
-        return showService.addShow(show);
+    public Show addShow(@Valid @RequestBody CreateShowRequest request) {
+        return showService.addShow(request);
     }
 
     @GetMapping
