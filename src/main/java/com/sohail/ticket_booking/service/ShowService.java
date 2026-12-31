@@ -1,15 +1,16 @@
 package com.sohail.ticket_booking.service;
 
+import com.sohail.ticket_booking.dto.CreateShowRequest;
 import com.sohail.ticket_booking.entity.Movie;
 import com.sohail.ticket_booking.entity.Seat;
 import com.sohail.ticket_booking.entity.Show;
+import com.sohail.ticket_booking.exception.NotFoundException;
 import com.sohail.ticket_booking.repository.MovieRepository;
 import com.sohail.ticket_booking.repository.SeatRepository;
 import com.sohail.ticket_booking.repository.ShowRepository;
 import org.springframework.stereotype.Service;
-import com.sohail.ticket_booking.dto.CreateShowRequest;
-import com.sohail.ticket_booking.exception.NotFoundException;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,19 +30,28 @@ public class ShowService {
     }
 
     @Transactional
-public Show addShow(CreateShowRequest request) {
-    Movie movie = movieRepository.findById(request.movieId())
-            .orElseThrow(() -> new NotFoundException(
-                    "Movie not found: " + request.movieId()));
+    public Show addShow(CreateShowRequest request) {
+        Movie movie = movieRepository.findById(request.movieId())
+                .orElseThrow(() -> new NotFoundException(
+                        "Movie not found: " + request.movieId()));
 
-    Show show = new Show();
-    show.setMovie(movie);
-    show.setScreenName(request.screenName().trim());
-    show.setShowTime(request.showTime());
-    show.setPrice(request.price());
-    show.setTotalSeats(request.totalSeats());
+        Show show = new Show();
+        show.setMovie(movie);
+        show.setScreenName(request.screenName().trim());
+        show.setShowTime(request.showTime());
+        show.setPrice(request.price());
+        show.setTotalSeats(request.totalSeats());
 
-    Show savedShow = showRepository.save(show);
+        Show savedShow = showRepository.save(show);
+
+        List<Seat> seats = new ArrayList<>();
+        for (int i = 1; i <= savedShow.getTotalSeats(); i++) {
+            Seat seat = new Seat();
+            seat.setShow(savedShow);
+            seat.setSeatNumber("S" + i);
+            seats.add(seat);
+        }
+        seatRepository.saveAll(seats);
 
         return savedShow;
     }
