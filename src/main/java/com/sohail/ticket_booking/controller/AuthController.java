@@ -29,14 +29,22 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
-    @PostMapping("/register")
+        @PostMapping("/register")
     public User register(@Valid @RequestBody RegisterRequest request) {
-        User user = new User();
-        user.setName(request.name());
-        user.setEmail(request.email());
-        user.setPassword(passwordEncoder.encode(request.password()));
-        return userRepository.save(user);
+    String email = request.email().trim().toLowerCase();
+
+    if (userRepository.existsByEmailIgnoreCase(email)) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Email is already registered");
     }
+
+    User user = new User();
+    user.setName(request.name());
+    user.setEmail(email);
+    user.setPassword(passwordEncoder.encode(request.password()));
+    return userRepository.save(user);
+}
 
     @PostMapping("/login")
     public Map<String, String> login(@Valid @RequestBody LoginRequest request) {
