@@ -26,8 +26,9 @@ public class Booking {
 
     @ManyToMany
     @JoinTable(name = "booking_seats",
-            joinColumns = @JoinColumn(name = "booking_id"),
-            inverseJoinColumns = @JoinColumn(name = "seat_id"))
+        joinColumns = @JoinColumn(name = "booking_id"),
+        inverseJoinColumns = @JoinColumn(name = "seat_id"),
+        uniqueConstraints = @UniqueConstraint(columnNames = "seat_id"))
     private List<Seat> seats = new ArrayList<>();
         @Enumerated(EnumType.STRING)
     private BookingStatus status = BookingStatus.PENDING;

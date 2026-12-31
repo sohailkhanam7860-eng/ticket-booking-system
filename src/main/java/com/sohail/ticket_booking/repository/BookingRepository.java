@@ -14,6 +14,15 @@ import java.util.Optional;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByStatusAndBookedAtBefore(BookingStatus status, LocalDateTime cutoff);
+    
+    @Query("""
+        SELECT b.id FROM Booking b
+        WHERE b.status = :status AND b.bookedAt < :cutoff
+        ORDER BY b.id
+        """)
+List<Long> findIdsByStatusAndBookedAtBefore(
+        @Param("status") BookingStatus status,
+        @Param("cutoff") LocalDateTime cutoff);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Booking b WHERE b.id = :id")
