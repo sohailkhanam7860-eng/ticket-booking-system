@@ -46,7 +46,7 @@ flowchart LR
 
 ## 🛠️ Tech Stack
 
-* **Language & Framework:** Java 17+, Spring Boot 3, Spring Security, Spring Data JPA
+* **Language & Framework:** Java 21+, Spring Boot 4, Spring Security, Spring Data JPA
 * **Database:** PostgreSQL
 * **Documentation & Testing:** OpenAPI 3 / Swagger UI, JUnit 5, `ExecutorService` Multi-Threaded Stress Testing
 
